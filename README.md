@@ -1,98 +1,37 @@
-# Neuromuscular-Signal-Processing-Study
-34-participant human subjects study using sEMG sensors and Arduino to quantify grip strength and reaction time under cognitive load. 
+# Neuromuscular Signal Processing Study
 
-OVERVIEW
+A 34-participant human subjects study measuring how cognitive load affects grip strength, reaction time, and forearm muscle activation. Participants squeezed a handgrip dynamometer on audio cues, alone (single task) and while completing a Stroop Color Word Test (dual task), while sEMG from the flexor digitorum superficialis and grip force were recorded.
 
---------
+BMED 3110, Georgia Institute of Technology, Spring 2026
+Team: Eva Beresin, Grace Boerner, Joshua McNulty, Alexandra Yuan
 
-This repository contains the code and methodology for analyzing how dual task cognitive load affects auditory reaction time, grip strength, and forearm muscle activation in young adults. The primary experiment compares single task performance (dynamometer squeezes) against dual task performance (dynamometer squeezes while taking the Stroop Color Word Test).
+## How it works
 
+Each trial plays a timeline of tone cues (1000 Hz to start squeezing, 500 Hz to stop) while the DAQ records. Because the audio output has a variable delay, the laptop microphone records the first cue and the scripts compute the latency between when the cue was scheduled and when it was actually heard. That latency is saved in the output filename so cue times can be corrected during analysis.
 
+## Files
 
-AUTHORS
+| File | Purpose |
+|------|---------|
+| `run_mvc_trial.m` | Maximum voluntary contraction baseline (squeeze from 2 s to 5 s) |
+| `run_protocol_a.m` | 60 s protocol with five squeezes, cue schedule A |
+| `run_protocol_b.m` | 60 s protocol with five squeezes, cue schedule B |
+| `calibrate_audio_latency.m` | Standalone measurement of speaker to microphone latency, with a plot |
+| `preview_stereo_cues.m` | Plays a two-channel cue track (participant cues and a DAQ trigger) without the DAQ |
+| `src/run_squeeze_trial.m` | Runs one trial: starts the DAQ, plays cues, measures latency, saves data to Excel |
+| `src/build_cue_timeline.m` | Builds the cue audio track |
+| `src/measure_onset_delay.m` | Finds the first cue in a microphone recording and returns the delay |
 
--------
-
-Team: The Flow State
-
-Georgia Institute of Technology, BMED 3110, Section A04
-
-- Eva Beresin
-
-- Grace Boerner
-
-- Joshua McNulty
-
-- Alexandra Yuan
-
-
-
-FILE DESCRIPTIONS
-
------------------
-
-MVC_Trial.m
-
-This script acts as the master experiment controller for the Maximum Voluntary Contraction (MVC) baseline trial. It initializes the BMED3110ECGEMG toolbox, plays auditory cues at 2 and 5 seconds, automates the DAQ run sequence, measures the hardware latency using a background microphone, and saves the resulting ECGEMG_data to an Excel file appended with the measured delay time.
-
-
-
-AudioFile1.m & AudioFile1_2.m
-
-These MATLAB scripts construct mono audio timelines using specific frequencies (1000 Hz for starting, 500 Hz for stopping). They interface with the BMED3110ECGEMG class to start automated experiments, record the first beep via microphone, and measure the exact hardware latency between the programmed start and actual microphone detection.
-
-
-
-AudioFile2.m
-
-This script generates a stereo (2-column) audio timeline. Channel 1 delivers variable pitch audio (1000 Hz to start, 500 Hz to stop) to the human subject, while Channel 2 simultaneously outputs a constant 1000 Hz trigger signal for the DAQ system.
-
-
-
-CalibrationCode.m
-
-A dedicated script for measuring audio hardware latency. It generates a short 100ms beep, uses a microphone to detect when the sound crosses a 50% volume threshold, calculates the exact millisecond delay, and plots a visual confirmation of the trigger moment.
-
-
-
-Calibrationtrial1.m
-
-A master experiment controller that runs a full 60-second audio protocol with auditory cues at 5, 8, 19, 22, 31, 34, 45, 48, 57, and 60 seconds. It handles the automated start/stop of the Arduino DAQ, calculates mic detection delay, and automatically exports the trial data to an Excel file.
-
-
-
-Calibrationtrial2.m & Calibratedruns2.m
-
-These scripts run a modified 60-second protocol with auditory cue timestamps at 3, 6, 16, 19, 27, 30, 39, 42, 54, and 57 seconds. Like the other master controllers, they automate the DAQ interface, compute hardware latency, and save the experimental data to your local folder.
-
-
-
-HARDWARE AND EQUIPMENT
-
-----------------------
+## Hardware
 
 - Handgrip dynamometer
+- Three sEMG electrodes, including a ground
+- BMED 3110 BioAmp 24 microcontroller
+- Two laptops, one for data acquisition and cues and one for the Stroop test
 
-- Three surface electromyography (sEMG) electrodes including a grounding lead
+## Running a trial
 
-- BMED 3110 BioAmp 24 microcontroller with alligator clips
-
-- Two laptops (one for microcontroller connectivity and audio, one for the Stroop test)
-
-
-
-SETUP AND EXECUTION
-
--------------------
-
-1. Connect the handgrip dynamometer and sEMG electrodes to the BioAmp 24 microcontroller.
-
-2. Place the sEMG electrodes over the flexor digitorum superficialis of the dominant arm.
-
-3. Open MATLAB and ensure the BMED3110ECGEMG toolbox is installed.
-
-4. For standard trials, run the desired master controller script (e.g., MVC_Trial.m or Calibrationtrial1.m).
-
-5. Ensure the room is quiet. The script will pause to calculate hardware latency using the microphone, then continue playing the background audio protocol.
-
-6. The scripts will automatically control the DAQ GUI, wait for the protocol to finish, and export your data as an Excel file.
+1. Connect the dynamometer and sEMG electrodes to the BioAmp 24, with the electrodes over the flexor digitorum superficialis of the dominant arm.
+2. In MATLAB, add the course `BMED3110ECGEMG` class to the path.
+3. Run `run_mvc_trial.m`, `run_protocol_a.m`, or `run_protocol_b.m` from the repository folder in a quiet room.
+4. Each run saves `Squeeze_Data_Delay_<latency>ms.xlsx` to the current folder.
